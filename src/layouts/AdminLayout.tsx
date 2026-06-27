@@ -7,6 +7,8 @@ const NAV_ITEMS = [
   { path: '/categories', label: 'Categories', icon: FolderTree },
   { path: '/products', label: 'Products', icon: ShoppingBag },
   { path: '/services', label: 'Services', icon: Wrench },
+  { path: '/partners', label: 'Partners', icon: Users },
+  { path: '/jobs', label: 'Jobs', icon: Wrench },
   { path: '/orders', label: 'Orders', icon: Package },
   { path: '/users', label: 'Users', icon: Users },
 ];
