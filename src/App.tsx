@@ -7,6 +7,8 @@ import Categories from './pages/Categories';
 import Services from './pages/Services';
 import Partners from './pages/Partners';
 import Jobs from './pages/Jobs';
+import Orders from './pages/Orders';
+import Users from './pages/Users';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem('adminToken');
@@ -29,8 +31,8 @@ function App() {
           <Route path="services" element={<Services />} />
           <Route path="partners" element={<Partners />} />
           <Route path="jobs" element={<Jobs />} />
-          <Route path="orders" element={<div className="text-xl p-4">Orders UI Coming Soon...</div>} />
-          <Route path="users" element={<div className="text-xl p-4">Users UI Coming Soon...</div>} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="users" element={<Users />} />
         </Route>
       </Routes>
     </BrowserRouter>

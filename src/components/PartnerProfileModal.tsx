@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import api from '../api';
 import { X, Phone, MapPin, Briefcase, Calendar, Info } from 'lucide-react';
 
 interface PartnerProfileModalProps {
@@ -13,10 +13,7 @@ export default function PartnerProfileModal({ partnerId, onClose }: PartnerProfi
     queryKey: ['adminPartnerDetail', partnerId],
     queryFn: async () => {
       if (!partnerId) return null;
-      const token = localStorage.getItem('adminToken');
-      const res = await axios.get(`http://localhost:8000/api/v1/admin/partners/${partnerId}/`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(`/admin/partners/${partnerId}/`);
       return res.data;
     },
     enabled: !!partnerId
@@ -59,8 +56,14 @@ export default function PartnerProfileModal({ partnerId, onClose }: PartnerProfi
                   <div className="font-semibold text-gray-900">{partner.max_service_radius_km} km</div>
                 </div>
                 <div>
-                  <div className="text-sm text-gray-500 mb-1">Tax ID</div>
-                  <div className="font-semibold text-gray-900">{partner.tax_id || 'N/A'}</div>
+                  <div className="text-sm text-gray-500 mb-1">Documents</div>
+                  <div className="font-semibold text-gray-900">
+                    {partner.verification_documents ? (
+                      <a href={partner.verification_documents} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                        View Document
+                      </a>
+                    ) : 'N/A'}
+                  </div>
                 </div>
               </div>
 
@@ -69,11 +72,16 @@ export default function PartnerProfileModal({ partnerId, onClose }: PartnerProfi
                 <h4 className="font-bold text-lg text-gray-900 flex items-center mb-3">
                   <Briefcase size={18} className="mr-2 text-[#D97925]" /> Offered Services
                 </h4>
-                {partner.services && partner.services.length > 0 ? (
+                {partner.supported_services_details?.length > 0 || partner.supported_categories_details?.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
-                    {partner.services.map((service: any) => (
-                      <span key={service.id} className="bg-[#EBF5F3] text-[#1D3D33] px-3 py-1 rounded-full text-sm font-medium border border-[#10B981]/20">
-                        Category ID: {service.category} {service.is_active ? '(Active)' : '(Inactive)'}
+                    {partner.supported_categories_details?.map((cat: any) => (
+                      <span key={`cat-${cat.id}`} className="bg-[#EBF5F3] text-[#1D3D33] px-3 py-1 rounded-full text-sm font-medium border border-[#10B981]/20">
+                        {cat.name}
+                      </span>
+                    ))}
+                    {partner.supported_services_details?.map((serv: any) => (
+                      <span key={`serv-${serv.id}`} className="bg-[#FFF0E5] text-[#E85D22] px-3 py-1 rounded-full text-sm font-medium border border-[#E85D22]/20">
+                        {serv.name}
                       </span>
                     ))}
                   </div>
@@ -94,8 +102,8 @@ export default function PartnerProfileModal({ partnerId, onClose }: PartnerProfi
                       return (
                         <div key={avail.id} className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm flex justify-between items-center">
                           <span className="font-medium text-gray-800">{days[avail.day_of_week]}</span>
-                          <span className={`text-sm font-semibold ${avail.is_available ? 'text-green-600' : 'text-red-500'}`}>
-                            {avail.is_available ? 'Available' : 'Unavailable'}
+                          <span className="text-sm font-semibold text-gray-700">
+                            {avail.start_time} - {avail.end_time}
                           </span>
                         </div>
                       );

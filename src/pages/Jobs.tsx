@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+import api from '../api';
 import { Check, X, Wrench, Calendar, MapPin, User, ChevronDown, ChevronUp } from 'lucide-react';
 import PartnerProfileModal from '../components/PartnerProfileModal';
 
@@ -12,10 +12,7 @@ export default function Jobs() {
   const { data: jobs, isLoading } = useQuery({
     queryKey: ['adminPendingJobs'],
     queryFn: async () => {
-      const token = localStorage.getItem('adminToken');
-      const res = await axios.get(`http://localhost:8000/api/v1/admin/jobs/pending-approval/`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(`/admin/jobs/pending-approval/`);
       return res.data;
     }
   });
@@ -24,10 +21,7 @@ export default function Jobs() {
     queryKey: ['adminJobDetails', expandedJob],
     queryFn: async () => {
       if (!expandedJob) return null;
-      const token = localStorage.getItem('adminToken');
-      const res = await axios.get(`http://localhost:8000/api/v1/admin/jobs/${expandedJob}/`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(`/admin/jobs/${expandedJob}/`);
       return res.data;
     },
     enabled: !!expandedJob
@@ -35,12 +29,9 @@ export default function Jobs() {
 
   const approveJob = useMutation({
     mutationFn: async ({ jobId, partnerId, force = false }: { jobId: string, partnerId: number, force?: boolean }) => {
-      const token = localStorage.getItem('adminToken');
-      const res = await axios.post(`http://localhost:8000/api/v1/admin/jobs/${jobId}/approve/`, {
+      const res = await api.post(`/admin/jobs/${jobId}/approve/`, {
         partner_id: partnerId,
         force_assign: force
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
       });
       return res.data;
     },
@@ -52,10 +43,7 @@ export default function Jobs() {
 
   const rejectJob = useMutation({
     mutationFn: async (jobId: string) => {
-      const token = localStorage.getItem('adminToken');
-      const res = await axios.post(`http://localhost:8000/api/v1/admin/jobs/${jobId}/reject/`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.post(`/admin/jobs/${jobId}/reject/`);
       return res.data;
     },
     onSuccess: () => {

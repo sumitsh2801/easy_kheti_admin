@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { Check, X, ShieldAlert, Phone, MapPin } from 'lucide-react';
+import { Check, X, ShieldAlert, Phone, MapPin, Eye } from 'lucide-react';
+import PartnerProfileModal from '../components/PartnerProfileModal';
 
 export default function Partners() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'pending' | 'verified'>('pending');
+  const [selectedPartnerId, setSelectedPartnerId] = useState<number | null>(null);
 
   const { data: partners, isLoading } = useQuery({
     queryKey: ['adminPartners', activeTab],
@@ -25,6 +27,19 @@ export default function Partners() {
       const res = await axios.patch(`http://localhost:8000/api/v1/admin/partners/${id}/verify/`, {
         is_verified: true
       }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminPartners'] });
+    }
+  });
+
+  const rejectPartner = useMutation({
+    mutationFn: async (id: number) => {
+      const token = localStorage.getItem('adminToken');
+      const res = await axios.post(`http://localhost:8000/api/v1/admin/partners/${id}/reject/`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       return res.data;
@@ -92,6 +107,15 @@ export default function Partners() {
                     </div>
                   </div>
 
+                  <div className="flex space-x-3 mt-4">
+                    <button
+                      onClick={() => setSelectedPartnerId(partner.id)}
+                      className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition flex items-center justify-center"
+                    >
+                      <Eye size={16} className="mr-1" /> View Details
+                    </button>
+                  </div>
+
                   {!partner.is_verified && (
                     <div className="flex space-x-3 mt-4">
                       <button
@@ -101,7 +125,11 @@ export default function Partners() {
                       >
                         <Check size={16} className="mr-1" /> Approve
                       </button>
-                      <button className="flex-1 bg-red-100 text-red-700 py-2 rounded-lg text-sm font-medium hover:bg-red-200 transition flex items-center justify-center">
+                      <button
+                        onClick={() => rejectPartner.mutate(partner.id)}
+                        className="flex-1 bg-red-100 text-red-700 py-2 rounded-lg text-sm font-medium hover:bg-red-200 transition flex items-center justify-center"
+                        disabled={rejectPartner.isPending}
+                      >
                         <X size={16} className="mr-1" /> Reject
                       </button>
                     </div>
@@ -112,6 +140,13 @@ export default function Partners() {
           )}
         </div>
       </div>
+      
+      {selectedPartnerId && (
+        <PartnerProfileModal 
+          partnerId={selectedPartnerId} 
+          onClose={() => setSelectedPartnerId(null)} 
+        />
+      )}
     </div>
   );
 }
