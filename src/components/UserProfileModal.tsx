@@ -1,7 +1,6 @@
-import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api';
-import { X, Phone, MapPin, User as UserIcon, Calendar, Leaf, Settings, Box, Briefcase, Lock, Unlock } from 'lucide-react';
+import { X, Phone, MapPin, User as UserIcon, Leaf, Settings, Box, Briefcase, Lock, Unlock } from 'lucide-react';
 
 interface UserProfileModalProps {
   userId: number | null;

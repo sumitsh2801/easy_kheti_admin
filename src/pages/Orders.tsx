@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import api from '../api';
 import { Package, Search, Clock, CheckCircle, Truck, XCircle, FileText, Filter } from 'lucide-react';
 import Loader from '../components/Loader';
@@ -15,7 +15,6 @@ const statusIcons = {
 };
 
 export default function Orders() {
-  const queryClient = useQueryClient();
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -36,15 +35,6 @@ export default function Orders() {
   const totalCount = ordersData?.count || 0;
   const totalPages = Math.ceil(totalCount / 20);
 
-  const updateStatus = useMutation({
-    mutationFn: async ({ orderId, status }: { orderId: string, status: string }) => {
-      const res = await api.patch(`/admin/orders/${orderId}/status/`, { status });
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminOrders'] });
-    }
-  });
 
   if (isLoading) {
     return <Loader />;

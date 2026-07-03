@@ -1,7 +1,6 @@
-import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api';
-import { X, Package, Clock, CheckCircle, Truck, XCircle, User as UserIcon, Phone, MapPin, Briefcase } from 'lucide-react';
+import { X, Package, Clock, CheckCircle, Truck, XCircle, User as UserIcon, MapPin, Briefcase } from 'lucide-react';
 
 const statusIcons = {
   PENDING: <Clock className="text-yellow-500" size={20} />,

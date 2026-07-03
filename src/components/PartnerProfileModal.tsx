@@ -1,4 +1,3 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../api';
 import { X, Phone, MapPin, Briefcase, Calendar, Info } from 'lucide-react';

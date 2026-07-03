@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api';
-import { Check, X, Wrench, Calendar, MapPin, User, ChevronDown, ChevronUp } from 'lucide-react';
+import { Check, Wrench, Calendar, MapPin, User, ChevronDown, ChevronUp } from 'lucide-react';
 import PartnerProfileModal from '../components/PartnerProfileModal';
 
 export default function Jobs() {

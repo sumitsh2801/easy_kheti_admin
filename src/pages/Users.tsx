@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import api from '../api';
-import { Users as UsersIcon, Shield, Search, Lock, Unlock, Map, Leaf } from 'lucide-react';
+import { Users as UsersIcon, Search } from 'lucide-react';
 import Loader from '../components/Loader';
 import UserProfileModal from '../components/UserProfileModal';
 
 export default function Users() {
-  const queryClient = useQueryClient();
   const [expandedUser, setExpandedUser] = useState<number | null>(null);
   const [roleFilter, setRoleFilter] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -29,26 +28,6 @@ export default function Users() {
   const totalCount = usersData?.count || 0;
   const totalPages = Math.ceil(totalCount / 20);
 
-  const { data: userDetails, isLoading: isDetailsLoading } = useQuery({
-    queryKey: ['adminUserDetails', expandedUser],
-    queryFn: async () => {
-      if (!expandedUser) return null;
-      const res = await api.get(`/admin/users/${expandedUser}/`);
-      return res.data;
-    },
-    enabled: !!expandedUser
-  });
-
-  const toggleUserStatus = useMutation({
-    mutationFn: async ({ userId, isActive }: { userId: number, isActive: boolean }) => {
-      const res = await api.patch(`/admin/users/${userId}/`, { is_active: isActive });
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
-      queryClient.invalidateQueries({ queryKey: ['adminUserDetails'] });
-    }
-  });
 
   if (isLoading) {
     return <Loader />;
