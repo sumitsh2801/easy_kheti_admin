@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+import api from '../api';
 import { Check, X, ShieldAlert, Phone, MapPin, Eye } from 'lucide-react';
 import PartnerProfileModal from '../components/PartnerProfileModal';
 
@@ -9,26 +9,20 @@ export default function Partners() {
   const [activeTab, setActiveTab] = useState<'pending' | 'verified'>('pending');
   const [selectedPartnerId, setSelectedPartnerId] = useState<number | null>(null);
 
-  const { data: partners, isLoading } = useQuery({
+  const { data: partnersData, isLoading } = useQuery({
     queryKey: ['adminPartners', activeTab],
     queryFn: async () => {
-      const token = localStorage.getItem('adminToken');
       const endpoint = activeTab === 'pending' ? 'pending' : 'verified';
-      const res = await axios.get(`http://localhost:8000/api/v1/admin/partners/${endpoint}/`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(`/admin/partners/${endpoint}/`);
       return res.data;
     }
   });
 
+  const partners = Array.isArray(partnersData) ? partnersData : (partnersData?.results || []);
+
   const verifyPartner = useMutation({
     mutationFn: async (id: number) => {
-      const token = localStorage.getItem('adminToken');
-      const res = await axios.patch(`http://localhost:8000/api/v1/admin/partners/${id}/verify/`, {
-        is_verified: true
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.post(`/admin/partners/${id}/verify/`);
       return res.data;
     },
     onSuccess: () => {
@@ -38,16 +32,14 @@ export default function Partners() {
 
   const rejectPartner = useMutation({
     mutationFn: async (id: number) => {
-      const token = localStorage.getItem('adminToken');
-      const res = await axios.post(`http://localhost:8000/api/v1/admin/partners/${id}/reject/`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.post(`/admin/partners/${id}/reject/`);
       return res.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminPartners'] });
     }
   });
+
 
   if (isLoading) {
     return <div className="flex h-full items-center justify-center">Loading partners...</div>;

@@ -200,19 +200,32 @@ export default function OrderProfileModal({ orderId, onClose }: OrderProfileModa
               </div>
               
               {/* Shipping Address */}
-              {orderDetails.address && (
-                <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center border-b pb-2">
-                    <MapPin size={18} className="mr-2 text-gray-500" /> Shipping Address
-                  </h4>
-                  <div className="text-sm text-gray-600 bg-gray-50 p-4 rounded-lg border border-gray-100">
-                    <p className="font-medium text-gray-900 mb-1">{orderDetails.address.title || 'Address'}</p>
-                    <p>{orderDetails.address.street_address}</p>
-                    <p>{orderDetails.address.city}, {orderDetails.address.state} {orderDetails.address.postal_code}</p>
-                    <p>{orderDetails.address.country}</p>
+              {(() => {
+                const shippingAddr = orderDetails.delivery_address || orderDetails.address_detail || (typeof orderDetails.address === 'object' ? orderDetails.address : null);
+                return shippingAddr ? (
+                  <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                    <h4 className="font-semibold text-gray-900 mb-3 flex items-center border-b pb-2">
+                      <MapPin size={18} className="mr-2 text-gray-500" /> Shipping Address
+                    </h4>
+                    <div className="text-sm text-gray-600 bg-gray-50 p-4 rounded-lg border border-gray-100 space-y-1">
+                      {shippingAddr.name && <p className="font-bold text-gray-900">{shippingAddr.name}</p>}
+                      {shippingAddr.title && <p className="font-semibold text-gray-800">{shippingAddr.title}</p>}
+                      {shippingAddr.phone_number && <p className="text-gray-700">Phone: {shippingAddr.phone_number}</p>}
+                      <p className="text-gray-800">{shippingAddr.street_address}</p>
+                      <p>{shippingAddr.city}, {shippingAddr.state} {shippingAddr.postal_code || ''}</p>
+                      <p>{shippingAddr.country || 'India'}</p>
+                    </div>
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                    <h4 className="font-semibold text-gray-900 mb-3 flex items-center border-b pb-2">
+                      <MapPin size={18} className="mr-2 text-gray-500" /> Shipping Address
+                    </h4>
+                    <p className="text-sm text-gray-500 italic bg-gray-50 p-4 rounded-lg">No address details available for this order.</p>
+                  </div>
+                );
+              })()}
+
 
             </div>
           ) : null}
